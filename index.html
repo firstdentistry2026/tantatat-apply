@@ -1280,4 +1280,16 @@ function applicationReplyOrigin(){
  throw Error('ไม่พบที่อยู่เว็บสำหรับรับผลตอบกลับ');
 }
 if(applicationMasterToken())showHR();
-</script></body></html>
+</script><script id="career-application-position">
+(function () {
+  const job = new URLSearchParams(window.location.search);
+  const position = (job.get('position') || '').trim();
+  const branch = (job.get('branch') || '').trim();
+  const vacancyId = (job.get('vacancyId') || '').trim();
+  const field = document.querySelector('#applicationForm input[name="position"]');
+  if (field && !field.value.trim() && vacancyId && position && branch &&
+      position.length <= 200 && branch.length <= 200 && !/^[=+@-]|[\u0000-\u001f]/.test(position) &&
+      !/[\u0000-\u001f]/.test(branch)) field.value = position + ' (' + branch + ')';
+})();
+</script>
+</body></html>

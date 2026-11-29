@@ -1296,4 +1296,16 @@ function applicationSubmit(ev){ev.preventDefault();if(applicationSending)return;
 function applicationMasterToken(){try{if(parent!==window&&parent.HRU&&parent.HRU.token&&parent.HRU.user&&parent.HRU.user.role==='TA'&&typeof parent.hrCan==='function'&&parent.hrCan('apply'))return parent.HRU.token}catch(e){}return ''}
 function doLogin(){showHR()}
 function doLogout(){applicationHRToken='';ALL=[];VIEW=[];CUR=null;showForm()}
-</script></body></html>
+</script><script id="career-application-position">
+(function () {
+  const job = new URLSearchParams(window.location.search);
+  const position = (job.get('position') || '').trim();
+  const branch = (job.get('branch') || '').trim();
+  const vacancyId = (job.get('vacancyId') || '').trim();
+  const field = document.querySelector('#applicationForm input[name="position"]');
+  if (field && !field.value.trim() && vacancyId && position && branch &&
+      position.length <= 200 && branch.length <= 200 && !/^[=+@-]|[\u0000-\u001f]/.test(position) &&
+      !/[\u0000-\u001f]/.test(branch)) field.value = position + ' (' + branch + ')';
+})();
+</script>
+</body></html>
