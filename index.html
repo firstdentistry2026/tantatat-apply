@@ -459,6 +459,30 @@
   .topbar{max-width:900px;margin:12px auto 0;padding:0 16px;display:flex;justify-content:flex-end;}
   .topbar button{font-family:inherit;font-size:13px;font-weight:600;border:1px solid var(--brand);background:#fff;color:var(--brand-dark);border-radius:8px;padding:8px 16px;cursor:pointer;}
   .topbar button:hover{background:var(--brand);color:#fff;}
+  #applicationErrorDialog {
+  width: min(33rem, calc(100% - 2rem)); max-height: 84vh; max-height: 84dvh;
+  padding: 0; margin: auto; border: 1px solid var(--line); border-radius: 14px;
+  background: #fff; color: var(--ink); font: inherit; box-shadow: 0 12px 48px #183b3b33;
+}
+#applicationErrorDialog[open] {display:flex; flex-direction:column;}
+#applicationErrorDialog::backdrop {background:rgb(14 35 35 / 56%);}
+.application-error-head,.application-error-actions {padding:16px 20px; flex:none;}
+#applicationErrorTitle {font-size:1.18rem; margin:0; color:var(--brand-dark);}
+#applicationErrorSummary {margin:7px 0 0; overflow-wrap:anywhere;}
+#applicationErrorList {min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 20px;}
+#applicationErrorList h3 {margin:12px 0 4px; font-size:.9rem; color:var(--brand-dark);}
+#applicationErrorList ul {list-style:none; margin:0; padding:0;}
+#applicationErrorList button {
+  display:block; width:100%; padding:9px 2px; border:0; border-bottom:1px solid var(--line);
+  background:white; color:var(--ink); text-align:start; font:inherit; cursor:pointer; overflow-wrap:anywhere;
+}
+#applicationErrorList button span {display:block; color:#9b2828; font-size:.9rem;}
+#applicationErrorList button:focus-visible {outline:2px solid var(--brand); outline-offset:-2px;}
+#applicationErrorList button:hover {background:#f2f8f7;}
+.application-error-actions {display:flex; justify-content:flex-end;}
+#applicationErrorContinue {font:inherit; font-weight:600; border:0; border-radius:8px; padding:9px 16px; cursor:pointer; color:white; background:var(--brand-dark);}
+#applicationForm [data-application-invalid] {outline:2px solid #b8433b; outline-offset:2px;}
+@media print {#applicationErrorDialog[open] {display:none;}}
   header.form-head{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;border-radius:14px 14px 0 0;padding:28px 32px;}
   header.form-head h1{margin:0 0 4px;font-size:24px;}
   header.form-head .co{font-size:15px;opacity:.92;}
@@ -556,12 +580,12 @@
 <div id="formView"><div class="application-release">ใบสมัครงาน · R12.4 · ลายเซ็นใบสมัครและ PDPA</div>
   <div class="topbar"><button onclick="showLogin()">🔑 HR Admin</button></div>
   <div class="wrap">
-    <form id="applicationForm">
+    <form id="applicationForm" novalidate>
       <header class="form-head">
         <div class="photo-box" id="photoBox"></div>
         <h1>ใบสมัครงาน / APPLICATION FORM</h1>
         <div class="co">TANTATAT Clinic Company Limited / บริษัท ทันตทัต คลินิก จำกัด</div>
-        <div class="sub">กรุณากรอกข้อมูลให้ครบถ้วนตามความเป็นจริง · Please complete all required fields truthfully</div>
+        <div class="sub">กรุณากรอกข้อมูลตามจริง ช่องที่มี * จำเป็นต้องกรอก ช่องอื่นเว้นว่างได้ · Fields marked * are required</div>
       </header>
       <main>
 
@@ -805,6 +829,7 @@
             <div id="olBox" style="display:none;margin-top:10px;">
               <div class="field"><label>ระบุภาษา / Language <span class="req">*</span></label><input type="text" name="other_lang" id="olName" placeholder="เช่น ภาษาจีน, ภาษาญี่ปุ่น"></div>
               <table class="lang">
+                <caption>ระดับทักษะภาษาอื่น (ไม่บังคับ)</caption>
                 <thead><tr><th>ทักษะ / Skill</th><th>พอใช้</th><th>ปานกลาง</th><th>ดี</th><th>ดีมาก</th></tr></thead>
                 <tbody><tr><td>พูด (Speaking)</td><td><input type="radio" name="ol_speak" value="พอใช้"></td><td><input type="radio" name="ol_speak" value="ปานกลาง"></td><td><input type="radio" name="ol_speak" value="ดี"></td><td><input type="radio" name="ol_speak" value="ดีมาก"></td></tr><tr><td>เขียน (Writing)</td><td><input type="radio" name="ol_write" value="พอใช้"></td><td><input type="radio" name="ol_write" value="ปานกลาง"></td><td><input type="radio" name="ol_write" value="ดี"></td><td><input type="radio" name="ol_write" value="ดีมาก"></td></tr><tr><td>อ่าน (Reading)</td><td><input type="radio" name="ol_read" value="พอใช้"></td><td><input type="radio" name="ol_read" value="ปานกลาง"></td><td><input type="radio" name="ol_read" value="ดี"></td><td><input type="radio" name="ol_read" value="ดีมาก"></td></tr><tr><td>เข้าใจ (Understanding)</td><td><input type="radio" name="ol_understand" value="พอใช้"></td><td><input type="radio" name="ol_understand" value="ปานกลาง"></td><td><input type="radio" name="ol_understand" value="ดี"></td><td><input type="radio" name="ol_understand" value="ดีมาก"></td></tr></tbody>
               </table>
@@ -882,7 +907,7 @@
             <div style="margin-top:8px;font-style:italic;color:var(--muted);">(I certify the information contained in this form is true. If found false, I accept immediate discharge without compensation.)</div>
             <label><input type="checkbox" name="certify" value="agree" required=""> ข้าพเจ้ายอมรับและรับรองว่าข้อมูลเป็นความจริง <span class="req">*</span></label>
           </div>
-<div class="app-signature-pad"><label for="applicationSignature">ลงชื่อผู้สมัคร / Applicant signature</label><canvas id="applicationSignature" width="600" height="180" tabindex="0" aria-label="ลงชื่อผู้สมัคร / Applicant signature วาดด้วยนิ้วหรือเมาส์"></canvas><input type="hidden" id="applicationSignatureValue" name="application_signature"><input type="hidden" id="applicationSignatureAt" name="application_signature_at"><input type="hidden" id="applicationSignatureStrokes" name="application_signature_strokes"><div class="app-signature-tools"><button type="button" id="applicationSignatureClear">ล้างลายเซ็น</button><small id="applicationSignatureStatus">ยังไม่ได้ลงลายเซ็น</small><small>เซ็นด้วยนิ้วหรือเมาส์ในกรอบ</small></div></div><div class="app-signature-date">วันที่ลงนามจะบันทึกพร้อมใบสมัคร</div><p id="pdpaChoiceSummary" class="note">ตรวจตัวเลือก PDPA ด้านบนก่อนลงลายเซ็น</p><div class="app-signature-pad"><label for="pdpaSignature">ลายมือชื่อเจ้าของข้อมูลส่วนบุคคล / PDPA</label><canvas id="pdpaSignature" width="600" height="180" tabindex="0" aria-label="ลายมือชื่อเจ้าของข้อมูลส่วนบุคคล / PDPA วาดด้วยนิ้วหรือเมาส์"></canvas><input type="hidden" id="pdpaSignatureValue" name="pdpa_signature"><input type="hidden" id="pdpaSignatureAt" name="pdpa_signature_at"><input type="hidden" id="pdpaSignatureStrokes" name="pdpa_signature_strokes"><div class="app-signature-tools"><button type="button" id="pdpaSignatureClear">ล้างลายเซ็น</button><small id="pdpaSignatureStatus">ยังไม่ได้ลงลายเซ็น</small><small>เซ็นด้วยนิ้วหรือเมาส์ในกรอบ</small></div></div><p id="applicationSignatureMessage" role="status"></p>        </section>
+<div class="app-signature-pad"><label for="applicationSignature">ลงชื่อผู้สมัคร / Applicant signature (ไม่บังคับ)</label><canvas id="applicationSignature" width="600" height="180" tabindex="0" aria-label="ลงชื่อผู้สมัคร / Applicant signature วาดด้วยนิ้วหรือเมาส์"></canvas><input type="hidden" id="applicationSignatureValue" name="application_signature"><input type="hidden" id="applicationSignatureAt" name="application_signature_at"><input type="hidden" id="applicationSignatureStrokes" name="application_signature_strokes"><div class="app-signature-tools"><button type="button" id="applicationSignatureClear">ล้างลายเซ็น</button><small id="applicationSignatureStatus">ยังไม่ได้ลงลายเซ็น</small><small>เซ็นด้วยนิ้วหรือเมาส์ในกรอบ</small></div></div><div class="app-signature-date">หากลงลายเซ็น ระบบจะบันทึกวันที่ลงนามพร้อมใบสมัคร</div><p id="pdpaChoiceSummary" class="note">ตรวจตัวเลือก PDPA ด้านบนก่อนลงลายเซ็น</p><div class="app-signature-pad"><label for="pdpaSignature">ลายมือชื่อเจ้าของข้อมูลส่วนบุคคล / PDPA (ไม่บังคับ)</label><canvas id="pdpaSignature" width="600" height="180" tabindex="0" aria-label="ลายมือชื่อเจ้าของข้อมูลส่วนบุคคล / PDPA วาดด้วยนิ้วหรือเมาส์"></canvas><input type="hidden" id="pdpaSignatureValue" name="pdpa_signature"><input type="hidden" id="pdpaSignatureAt" name="pdpa_signature_at"><input type="hidden" id="pdpaSignatureStrokes" name="pdpa_signature_strokes"><div class="app-signature-tools"><button type="button" id="pdpaSignatureClear">ล้างลายเซ็น</button><small id="pdpaSignatureStatus">ยังไม่ได้ลงลายเซ็น</small><small>เซ็นด้วยนิ้วหรือเมาส์ในกรอบ</small></div></div><p id="applicationSignatureMessage" role="status"></p>        </section>
 
         <div class="actions">
           <button type="submit" class="act btn-primary">📤 ส่งใบสมัคร / Submit</button>
@@ -946,6 +971,16 @@
   </div>
 </div>
 
+<dialog id="applicationErrorDialog" aria-labelledby="applicationErrorTitle" aria-describedby="applicationErrorSummary">
+  <div class="application-error-head">
+    <h2 id="applicationErrorTitle" tabindex="-1"></h2>
+    <p id="applicationErrorSummary"></p>
+  </div>
+  <div id="applicationErrorList"></div>
+  <div class="application-error-actions">
+    <button type="button" id="applicationErrorContinue" class="act btn-primary"></button>
+  </div>
+</dialog>
 <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
 
 <script>
@@ -954,7 +989,7 @@
   // Application administration uses the existing HR Master login.
   // ==========================
 
-  function toggleOL(on){document.getElementById('olBox').style.display=on?'block':'none';var n=document.getElementById('olName');n.required=on;if(!on)n.value='';['ol_speak','ol_write','ol_read','ol_understand'].forEach(function(k){var r=document.querySelectorAll('input[name="'+k+'"]');r.forEach(function(x){if(!on)x.checked=false;});if(r[0])r[0].required=on;});}
+  function toggleOL(on){document.getElementById('olBox').style.display=on?'block':'none';var n=document.getElementById('olName');n.required=on;if(!on)n.value='';['ol_speak','ol_write','ol_read','ol_understand'].forEach(function(k){var r=document.querySelectorAll('input[name="'+k+'"]');r.forEach(function(x){if(!on)x.checked=false;});});}
   /* ---------- สลับหน้า ---------- */
   function showForm(){ document.documentElement.setAttribute("data-application-view","public"); document.getElementById('formView').classList.remove('hr-hidden'); document.getElementById('loginView').classList.add('hr-hidden'); document.getElementById('hrView').classList.add('hr-hidden'); }
   function showLogin(){ document.documentElement.setAttribute("data-application-view","instruction"); document.getElementById('formView').classList.add('hr-hidden');document.getElementById('loginView').classList.remove('hr-hidden');document.getElementById('hrView').classList.add('hr-hidden'); }
@@ -968,12 +1003,26 @@
     document.getElementById('photoBox').textContent='';
   }
   document.getElementById('photoFile').addEventListener('change',function(){
-    var f=this.files&&this.files[0]; if(!f){ resetPhoto(); return; }
-    if(!/^image\//.test(f.type)){ alert('กรุณาเลือกไฟล์รูปภาพ'); this.value=''; resetPhoto(); return; }
+    const input=this,f=input.files&&input.files[0];
+    resetPhoto(); delete input.dataset.loadingPhoto;
+    if(!f)return;
+    const current=()=>input.files[0]===f;
+    const fail=message=>{
+      if(!current())return;
+      delete input.dataset.loadingPhoto;
+      input.value=''; resetPhoto();
+      applicationShowErrors([{target:input,label:'รูปถ่ายผู้สมัคร',message}], 'กรุณาเลือกรูปถ่ายอีกครั้ง');
+    };
+    if(!/^image\//.test(f.type)){ fail('กรุณาเลือกไฟล์รูปภาพ JPG หรือ PNG'); return; }
+    input.dataset.loadingPhoto='1';
     var rd=new FileReader();
+    rd.onerror=()=>fail('อ่านไฟล์รูปไม่ได้ กรุณาเลือกไฟล์อีกครั้ง');
     rd.onload=function(){
+      if(!current())return;
       var img=new Image();
       img.onload=function(){
+        if(!current())return;
+        try {
         // ครอปเป็นสัดส่วนรูปติดบัตร 3:4 แล้วย่อ
         var tw=300, th=400, r=img.width/img.height, sx=0, sy=0, sw=img.width, sh=img.height;
         if(r>0.75){ sw=img.height*0.75; sx=(img.width-sw)/2; } else { sh=img.width/0.75; sy=(img.height-sh)/2; }
@@ -987,17 +1036,19 @@
           if(data.length<=PHOTO_MAX_CHARS) break;
           size*=0.85;
         }
-        if(data.length>PHOTO_MAX_CHARS){ alert('ไม่สามารถย่อรูปได้ กรุณาเลือกรูปอื่น'); resetPhoto(); return; }
+        if(data.length>PHOTO_MAX_CHARS){ fail('ไม่สามารถย่อรูปได้ กรุณาเลือกรูปอื่น'); return; }
+        delete input.dataset.loadingPhoto;
         document.getElementById('photoData').value=data;
         var pv=document.getElementById('photoPreview'); pv.src=data; pv.style.display='block';
         document.getElementById('photoBox').innerHTML='<img src="'+data+'">';
+        } catch(e) { fail('เตรียมรูปถ่ายไม่สำเร็จ กรุณาเลือกไฟล์รูปอีกครั้ง'); }
       };
-      img.onerror=function(){ alert('เปิดไฟล์รูปนี้ไม่ได้ กรุณาเลือกรูปอื่น (แนะนำ JPG/PNG)'); resetPhoto(); };
+      img.onerror=()=>fail('เปิดไฟล์รูปนี้ไม่ได้ กรุณาเลือกรูปอื่น เช่น JPG หรือ PNG');
       img.src=rd.result;
     };
-    rd.readAsDataURL(f);
+    try { rd.readAsDataURL(f); } catch(e) { fail('อ่านไฟล์รูปไม่ได้ กรุณาเลือกไฟล์อีกครั้ง'); }
   });
-  form_reset_hook=function(){ document.getElementById('photoFile').value=''; resetPhoto(); };
+  form_reset_hook=function(){ const file=document.getElementById('photoFile'); file.value=''; delete file.dataset.loadingPhoto; resetPhoto(); };
 
   /* ---------- ส่งใบสมัคร ---------- */
   var form=document.getElementById('applicationForm');
@@ -1105,7 +1156,7 @@
       var val=typeof p[1]==='function'?p[1](o):g(o,p[1]);
       html+='<div class="drow"><div class="k">'+p[0]+'</div><div>'+(val||'-')+'</div></div>';
     });
-    html+='<h4>ลายเซ็นที่บันทึกกับใบสมัคร</h4><div class="grid-2"><div>ใบสมัคร'+(applicationSignatureImage(o,'application_signature')||'<p>ไม่มีลายเซ็นในข้อมูลเดิม</p>')+'</div><div>PDPA'+(applicationSignatureImage(o,'pdpa_signature')||'<p>ไม่มีลายเซ็นในข้อมูลเดิม</p>')+'</div></div>';
+    html+='<h4>ลายเซ็นที่บันทึกกับใบสมัคร</h4><div class="grid-2"><div>ใบสมัคร'+(applicationSignatureImage(o,'application_signature')||'<p>ไม่ได้แนบลายเซ็น</p>')+'</div><div>PDPA'+(applicationSignatureImage(o,'pdpa_signature')||'<p>ไม่ได้แนบลายเซ็น</p>')+'</div></div>';
     document.getElementById('m_body').innerHTML=html;
     document.getElementById('modal').classList.add('open');
   }
@@ -1233,25 +1284,173 @@
 <script>(function(){'use strict';
  var form=document.getElementById('applicationForm'),pads={},MAX=45000;
  function note(text,bad){var m=document.getElementById('applicationSignatureMessage');m.textContent=text;m.setAttribute('role',bad?'alert':'status');m.className=bad?'app-signature-message error':'app-signature-message';}
- function clear(id,explain){var p=pads[id];p.points=[];p.strokes=[];p.drawing=false;p.canvas.getContext('2d').clearRect(0,0,600,180);document.getElementById(id+'Value').value='';document.getElementById(id+'At').value='';document.getElementById(id+'Strokes').value='';document.getElementById(id+'Status').textContent=explain||'ยังไม่ได้ลงลายเซ็น';}
+ function clear(id,explain){var p=pads[id];p.attempted=false;p.points=[];p.strokes=[];p.drawing=false;p.canvas.getContext('2d').clearRect(0,0,600,180);document.getElementById(id+'Value').value='';document.getElementById(id+'At').value='';document.getElementById(id+'Strokes').value='';document.getElementById(id+'Status').textContent=explain||'ยังไม่ได้ลงลายเซ็น';}
  function ink(id){var p=pads[id],xs=p.points.map(function(x){return x[0]});return xs.length>=6&&Math.max.apply(null,xs)-Math.min.apply(null,xs)>=12}
- function capture(id){var p=pads[id];if(p.drawing||!ink(id)){document.getElementById(id+'Value').value='';return false}var png=p.canvas.toDataURL('image/png');if(png.length>MAX){note('ลายเซ็นมีรายละเอียดมากเกินไป กรุณาล้างและเซ็นใหม่',true);return false}document.getElementById(id+'Value').value=png;document.getElementById(id+'At').value=new Date().toISOString();document.getElementById(id+'Strokes').value=JSON.stringify(p.strokes);document.getElementById(id+'Status').textContent='ลงลายเซ็นแล้ว';return true}
+ function capture(id){var p=pads[id];if(p.drawing||!ink(id)){document.getElementById(id+'Value').value='';return false}var png=p.canvas.toDataURL('image/png');if(png.length>MAX){note('ลายเซ็นมีรายละเอียดมากเกินไป กรุณาล้างและเซ็นใหม่',true);return false}const value=document.getElementById(id+'Value'),at=document.getElementById(id+'At'),strokes=document.getElementById(id+'Strokes'),encoded=JSON.stringify(p.strokes);if(value.value!==png||strokes.value!==encoded||!at.value){value.value=png;at.value=new Date().toISOString();strokes.value=encoded;}document.getElementById(id+'Status').textContent='ลงลายเซ็นแล้ว';return true}
  ['applicationSignature','pdpaSignature'].forEach(function(id){var c=document.getElementById(id),ctx=c.getContext('2d'),p=pads[id]={canvas:c,points:[],strokes:[],drawing:false};ctx.strokeStyle='#172b4d';ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';function point(e){var r=c.getBoundingClientRect();return [Math.round(Math.max(0,Math.min(600,(e.clientX-r.left)*600/(r.width||600)))*100)/100,Math.round(Math.max(0,Math.min(180,(e.clientY-r.top)*180/(r.height||180)))*100)/100]}
- c.addEventListener('pointerdown',function(e){if(window.applicationSending||e.button&&e.button!==0)return;e.preventDefault();p.drawing=true;p.current=[point(e)];p.strokes.push(p.current);p.points.push(p.current[0]);ctx.beginPath();ctx.moveTo.apply(ctx,p.current[0]);if(c.setPointerCapture)c.setPointerCapture(e.pointerId)});
+ c.addEventListener('pointerdown',function(e){if(window.applicationSending||e.button&&e.button!==0)return;e.preventDefault();p.attempted=true;p.drawing=true;p.current=[point(e)];p.strokes.push(p.current);p.points.push(p.current[0]);ctx.beginPath();ctx.moveTo.apply(ctx,p.current[0]);if(c.setPointerCapture)c.setPointerCapture(e.pointerId)});
  c.addEventListener('pointermove',function(e){if(!p.drawing||p.points.length>=2500)return;e.preventDefault();var q=point(e);p.current.push(q);p.points.push(q);ctx.lineTo.apply(ctx,q);ctx.stroke()});
  function end(){if(!p.drawing)return;p.drawing=false;p.strokes=p.strokes.filter(function(s){return s.length>1});p.points=[].concat.apply([],p.strokes);capture(id)}c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);c.addEventListener('lostpointercapture',end);document.getElementById(id+'Clear').onclick=function(){clear(id);note('ล้างลายเซ็นแล้ว สามารถเซ็นใหม่ในกรอบได้')};
  });
  form.addEventListener('reset',function(){setTimeout(function(){Object.keys(pads).forEach(function(id){clear(id)});note('')},0)});
- function changed(e){var target=e.target;if(target.name==='consent'&&document.getElementById('pdpaChoiceSummary')){var choice=form.querySelector('[name=consent]:checked');document.getElementById('pdpaChoiceSummary').textContent='ตัวเลือก PDPA ของคุณ: '+(choice?choice.value:'ยังไม่ได้เลือก');}if(target.closest('.app-signature-pad')||target.type==='hidden')return;var identity=['title','firstname_th','lastname_th'].indexOf(target.name)>=0;Object.keys(pads).forEach(function(id){if(!ink(id))return;if(id==='applicationSignature'||identity||target.name==='consent'){clear(id,'ข้อมูลเปลี่ยน กรุณาเซ็นใหม่');note('ข้อมูลในเอกสารเปลี่ยน กรุณาตรวจและเซ็นใหม่ก่อนส่ง',true)}})}form.addEventListener('input',changed);form.addEventListener('change',changed);
- form.addEventListener('submit',function(e){if(window.APPLICATION_SIGNATURE_DRAFT){e.preventDefault();e.stopImmediatePropagation();note('ตัวอย่างช่องลายเซ็นเท่านั้น ยังไม่เปิดส่งข้อมูลจนเชื่อมระบบจัดเก็บสำเร็จ',true);return}var missing=Object.keys(pads).find(function(id){return !capture(id)});if(missing){e.preventDefault();e.stopImmediatePropagation();note(missing==='applicationSignature'?'กรุณาลงลายเซ็นผู้สมัครในกรอบ':'กรุณาลงลายเซ็นในหนังสือ PDPA ตามตัวเลือกที่ระบุ',true);document.getElementById(missing).scrollIntoView({block:'center'});document.getElementById(missing).focus()}},true);
- window.ApplicationSignature={clear:clear,valid:ink,capture:capture};
+ function changed(e){var target=e.target;if(target.name==='consent'&&document.getElementById('pdpaChoiceSummary')){var choice=form.querySelector('[name=consent]:checked');document.getElementById('pdpaChoiceSummary').textContent='ตัวเลือก PDPA ของคุณ: '+(choice?choice.value:'ยังไม่ได้เลือก');}if(target.closest('.app-signature-pad')||target.type==='hidden')return;var identity=['title','firstname_th','lastname_th'].indexOf(target.name)>=0;Object.keys(pads).forEach(function(id){if(!ink(id))return;if(id==='applicationSignature'||identity||target.name==='consent'){clear(id,'ข้อมูลเปลี่ยน ล้างลายเซ็นเดิมแล้ว');note('แก้ไขข้อมูลแล้ว หากต้องการแนบลายเซ็นให้ลงชื่อใหม่ก่อนส่ง',false)}})}form.addEventListener('input',changed);form.addEventListener('change',changed);
+ function optionalValid(id){var p=pads[id];return !p.attempted||(!p.drawing&&p.strokes.length<=100&&capture(id));}
+ window.ApplicationSignature={clear:clear,valid:ink,capture:capture,optionalValid:optionalValid};
 })();
 </script><script>var applicationHRToken='',applicationPending=null,applicationSending=false,applicationConfigReady=false;
 function applicationRandom(){return crypto.randomUUID().replace(/-/g,'')}
 function applicationConfig(){return new Promise(function(resolve,reject){var cb='appSigCb'+Date.now()+Math.random().toString(36).slice(2),s=document.createElement('script'),timer;function end(){clearTimeout(timer);s.remove();delete window[cb]}window[cb]=function(r){end();if(r&&r.release==='R12.3-APPLICATION-RESTORED'&&r.policyVersion==='application-signatures-2026-11-17-v1'){applicationConfigReady=true;resolve(r)}else reject(Error('Apps Script ใบสมัครยังไม่รองรับลายเซ็น กรุณาให้ HR ติดตั้ง Application_Backend_R12_3.gs และ Deploy New version ก่อนส่ง'))};s.src=GAS_WEB_APP_URL+'?action=applicationConfig&callback='+cb;s.onerror=function(){end();reject(Error('ตรวจระบบใบสมัครไม่ได้ กรุณาตรวจการเชื่อมต่อแล้วลองใหม่'))};timer=setTimeout(function(){end();reject(Error('รอตรวจระบบใบสมัครนานเกินไป กรุณาลองใหม่'))},15000);document.body.appendChild(s)})}
 function applicationFrameRequest(params,timeoutMs){return new Promise(function(resolve,reject){var token=applicationRandom()+applicationRandom(),id='applicationReceipt'+token,frame=document.createElement('iframe'),f=document.createElement('form'),timer;frame.name=id;frame.title='รับเลขยืนยันใบสมัคร';frame.style.display='none';f.style.display='none';f.method='POST';f.action=GAS_WEB_APP_URL;f.target=id;var p=new URLSearchParams(params);p.set('reply_mode','iframe');p.set('receipt_token',token);p.set('reply_origin',applicationReplyOrigin());p.forEach(function(v,k){var el=document.createElement('input');el.type='hidden';el.name=k;el.value=v;f.appendChild(el)});function cleanup(){clearTimeout(timer);window.removeEventListener('message',receive);f.remove();frame.remove()}function receive(e){var o=e.data;if(!o||o.type!=='tantatat-application-receipt'||o.receiptToken!==token||!/^https:\/\/(?:[a-z0-9-]+\.)*(?:googleusercontent\.com|script\.google\.com)$/i.test(e.origin))return;cleanup();resolve(o.result)}window.addEventListener('message',receive);timer=setTimeout(function(){cleanup();reject(Error(p.get('action')==='applicationHRRead'?'หมดเวลารอข้อมูลใบสมัคร กรุณาตรวจ deployment ของ Apps Script ใบสมัคร':'ยังไม่ได้รับเลขยืนยัน ข้อมูลและลายเซ็นยังอยู่ กรุณากดส่งอีกครั้งโดยไม่กรอกใหม่ ระบบใช้รหัสเดิมเพื่อป้องกันรายการซ้ำ'))},timeoutMs||45000);document.body.append(frame,f);HTMLFormElement.prototype.submit.call(f)})}
-async function applicationRequest(params){var p=new URLSearchParams(params),r;try{var controller=new AbortController(),timer=setTimeout(function(){controller.abort()},15000);try{var response=await fetch(GAS_WEB_APP_URL,{method:'POST',body:p,signal:controller.signal});r=await response.json()}finally{clearTimeout(timer)}}catch(e){r=await applicationFrameRequest(p)}if(!r||r.release!=='R12.3-APPLICATION-RESTORED')throw Error('ตัวบันทึกใบสมัครไม่ตรงรุ่น กรุณาติดต่อ HR');if(r.status!=='ok')throw Error(r.message||'บันทึกใบสมัครไม่สำเร็จ');return r}
-function applicationSubmit(ev){ev.preventDefault();if(applicationSending)return;if(!form.checkValidity())return;if(!document.getElementById('photoData').value){msg.style.color='#dc2626';msg.textContent='กรุณาอัปโหลดรูปถ่ายผู้สมัคร';return}var params=new URLSearchParams(new FormData(form));params.set('signature_policy_version','application-signatures-2026-11-17-v1');var compare=[];params.forEach(function(v,k){if(!/_at$/.test(k))compare.push([k,v])});var key=JSON.stringify(compare);if(!applicationPending||applicationPending.key!==key){params.set('application_submission_id','APP-'+applicationRandom());applicationPending={key:key,params:params}}params=applicationPending.params;applicationSending=true;var buttons=Array.from(form.querySelectorAll('button')),controls=Array.from(form.querySelectorAll('input,select,textarea'));buttons.forEach(function(b){b.disabled=true});controls.forEach(function(c){c.dataset.appDisabled=c.disabled?'1':'0';c.disabled=true});msg.style.color='#0f766e';msg.textContent='กำลังบันทึกใบสมัครและลายเซ็น กรุณารอเลขยืนยัน…';(async function(){try{if(!applicationConfigReady)await applicationConfig();var r=await applicationRequest(params);if(r.id!==params.get('application_submission_id'))throw Error('เลขยืนยันไม่ตรงกับใบสมัคร จึงยังไม่ล้างข้อมูล กรุณาติดต่อ HR');msg.style.color='#0f766e';msg.textContent='ส่งใบสมัครและลายเซ็นสำเร็จ · เลขรับ '+r.id;applicationPending=null;form.reset();document.getElementById('curAddr').style.display='none';toggleOL(false);if(form_reset_hook)form_reset_hook()}catch(e){msg.style.color='#b91c1c';msg.textContent=e.message+' · ข้อมูลยังไม่ถูกล้าง'}finally{applicationSending=false;buttons.forEach(function(b){b.disabled=false});controls.forEach(function(c){c.disabled=c.dataset.appDisabled==='1';delete c.dataset.appDisabled})}})()}
+async function applicationRequest(params){var p=new URLSearchParams(params),r;try{var controller=new AbortController(),timer=setTimeout(function(){controller.abort()},15000);try{var response=await fetch(GAS_WEB_APP_URL,{method:'POST',body:p,signal:controller.signal});r=await response.json()}finally{clearTimeout(timer)}}catch(e){r=await applicationFrameRequest(p)}if(!r||r.release!=='R12.3-APPLICATION-RESTORED')throw Error('ตัวบันทึกใบสมัครไม่ตรงรุ่น กรุณาติดต่อ HR');if(r.status!=='ok'){const failure=Error(r.message||'บันทึกใบสมัครไม่สำเร็จ');failure.field=r.field;throw failure}return r}
+function applicationFieldLabel(control) {
+  const field = control.closest('.field,.app-signature-pad');
+  const label = field && field.querySelector(':scope > label');
+  const row = control.closest('tr');
+  let name = label ? label.textContent : control.labels?.[0]?.textContent || control.name || control.id;
+  if (row) name += ' · ' + row.cells[0].textContent;
+  if (/^(ref_|emg_)/.test(control.name)) {
+    const title = control.closest('section').querySelector('h2').textContent.trim().replace(/^\d+\s*/, '');
+    name = title + ' · ' + name;
+  }
+  if (control.closest('fieldset')) name = control.closest('fieldset').querySelector('legend').textContent + ' · ' + name;
+  return name.replace(/\s*\*/g,'').replace(/\s+/g,' ').trim();
+}
+
+function applicationValidationIssues(form) {
+  const issues = [];
+  const radioGroups = new Set();
+
+  function hint(control) {
+    const validity = control.validity;
+    if (validity.valueMissing || (control.required && typeof control.value === 'string' && !control.value.trim())) {
+      if (control.type === 'checkbox') return 'กรุณาติ๊กช่องรับรองข้อมูล';
+      if (control.type === 'radio' || control.tagName === 'SELECT') return 'กรุณาเลือกคำตอบ';
+      return 'กรุณากรอกข้อมูล';
+    }
+    if (validity.typeMismatch && control.type === 'email') return 'กรุณากรอกอีเมลให้ครบ เช่น name@example.com';
+    if (validity.patternMismatch && control.title) return control.title;
+    if (validity.rangeOverflow && control.type === 'date') return 'กรุณาเลือกวันที่ไม่เกิน ' + control.max;
+    if (validity.rangeUnderflow) return 'กรุณาระบุค่าตั้งแต่ ' + control.min + ' ขึ้นไป';
+    if (validity.badInput) return control.type === 'date' ? 'กรุณากรอกวันที่ให้ครบ' : 'กรุณากรอกตัวเลขให้ถูกต้อง';
+    if (validity.stepMismatch) return control.step === 'any' ? 'กรุณาตรวจสอบตัวเลข' : 'กรุณากรอกจำนวนเต็ม';
+    return control.validationMessage || 'กรุณาตรวจสอบรูปแบบข้อมูล';
+  }
+
+  for (const control of form.elements) {
+    if (control.id === 'photoFile') {
+      if (!document.getElementById('photoData').value) {
+        const message = control.dataset.loadingPhoto === '1'
+          ? 'กำลังเตรียมรูปถ่าย กรุณารอสักครู่แล้วกดส่งอีกครั้ง' : 'กรุณาเลือกรูปถ่ายผู้สมัคร';
+        issues.push({target:control, label:applicationFieldLabel(control), message});
+      }
+      continue;
+    }
+    if (!control.willValidate || !control.name || control.disabled) continue;
+    if (control.type === 'radio') {
+      if (radioGroups.has(control.name)) continue;
+      radioGroups.add(control.name);
+    }
+    const blankRequiredText = control.required &&
+      (control.type === 'text' || control.tagName === 'TEXTAREA') && !control.value.trim();
+    if (!control.validity.valid || blankRequiredText) {
+      issues.push({target:control, label:applicationFieldLabel(control), message:hint(control)});
+    }
+  }
+  for (const id of ['applicationSignature', 'pdpaSignature']) {
+    const target = document.getElementById(id);
+    if (!window.ApplicationSignature.optionalValid(id)) {
+      issues.push({target, label:target.closest('.app-signature-pad').querySelector('label').textContent,
+        message:'ลายเซ็นยังไม่สมบูรณ์ กรุณาวาดใหม่ หรือกดล้างลายเซ็นเพื่อเว้นช่องนี้'});
+    }
+  }
+  if (window.APPLICATION_SIGNATURE_DRAFT) {
+    issues.push({target:form.querySelector('[type=submit]'), label:'การส่งใบสมัคร',
+      message:'หน้านี้เป็นตัวอย่าง กรุณาเปิดหน้าใบสมัครจริงเพื่อส่งข้อมูล'});
+  }
+  return issues;
+}
+const applicationErrorDialog = document.getElementById('applicationErrorDialog');
+const applicationErrorList = document.getElementById('applicationErrorList');
+const applicationContinue = document.getElementById('applicationErrorContinue');
+
+function applicationClearIssue(control) {
+  if (!control.hasAttribute('data-application-invalid')) return;
+  control.removeAttribute('aria-invalid');
+  control.removeAttribute('data-application-invalid');
+}
+
+function applicationClearIssues() {
+  form.querySelectorAll('[data-application-invalid]').forEach(applicationClearIssue);
+}
+
+function applicationDismissIssue(target) {
+  applicationErrorDialog.close();
+  if (target && target.isConnected) {
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center', inline:'nearest'});
+  }
+}
+
+function applicationShowErrors(issues, detail) {
+  const title = document.getElementById('applicationErrorTitle');
+  const summary = document.getElementById('applicationErrorSummary');
+  title.textContent = issues.length ? 'กรุณาตรวจสอบใบสมัคร' : 'ยังยืนยันการส่งใบสมัครไม่ได้';
+  summary.textContent = detail || ('พบ '+issues.length+' รายการ กดชื่อช่องเพื่อไปแก้ไข');
+  applicationErrorList.replaceChildren();
+  let lastSection, list;
+  for (const issue of issues) {
+    const target=issue.target, section=target.closest('section');
+    target.setAttribute('aria-invalid','true');
+    target.setAttribute('data-application-invalid','');
+    if (!list || lastSection!==section) {
+      const sectionHeading=section && section.querySelector('h2');
+      if(sectionHeading){
+        const heading=document.createElement('h3');
+        heading.textContent=sectionHeading.textContent.split(' / ')[0].trim();
+        applicationErrorList.appendChild(heading);
+      }
+      list=document.createElement('ul');
+      applicationErrorList.appendChild(list);
+      lastSection=section;
+    }
+    const item=document.createElement('li'), button=document.createElement('button');
+    const label=document.createElement('b'), hint=document.createElement('span');
+    button.type='button'; label.textContent=issue.label; hint.textContent=issue.message;
+    button.append(label,hint);
+    button.addEventListener('click',()=>applicationDismissIssue(target));
+    item.appendChild(button); list.appendChild(item);
+  }
+  applicationContinue.textContent=issues.length?'แก้ไขช่องแรก':'กลับไปที่ใบสมัคร';
+  applicationContinue.onclick=()=>applicationDismissIssue(issues[0]?.target || form.querySelector('[type=submit]'));
+  if (!applicationErrorDialog.open) applicationErrorDialog.showModal();
+  applicationErrorList.scrollTop=0;
+  title.focus({preventScroll:true});
+}
+
+function applicationSubmitError(error) {
+  const name=error.field, message=error.message || 'บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง';
+  const aliases={photo:'photoFile',application_signature:'applicationSignature',pdpa_signature:'pdpaSignature'};
+  let target;
+  if (typeof name==='string') {
+    const alias=Object.hasOwn(aliases,name)?aliases[name]:name;
+    target=document.getElementById(alias);
+    if (!target || !form.contains(target)) target=Array.from(form.elements).find(control=>control.name===name);
+  }
+  if (target && target.type!=='hidden') {
+    applicationShowErrors([{target,label:applicationFieldLabel(target),message}], 'กรุณาตรวจสอบช่องที่ระบุแล้วส่งอีกครั้ง ข้อมูลที่กรอกยังอยู่ในหน้านี้');
+  } else {
+    applicationShowErrors([], message+' · ข้อมูลที่กรอกยังอยู่ในหน้านี้');
+  }
+}
+
+form.addEventListener('input',event=>{
+  const control=event.target;
+  if (control.type==='radio'){
+    Array.from(form.elements).filter(x=>x.name===control.name).forEach(applicationClearIssue);
+  } else applicationClearIssue(control);
+});
+form.addEventListener('reset',applicationClearIssues);
+function applicationSubmit(ev){ev.preventDefault();if(applicationSending)return;applicationClearIssues();const issues=applicationValidationIssues(form);if(issues.length){msg.textContent='';applicationShowErrors(issues);return}var params=new URLSearchParams(new FormData(form));params.set('signature_policy_version','application-signatures-2026-11-17-v1');var compare=[];params.forEach(function(v,k){if(!/_at$/.test(k))compare.push([k,v])});var key=JSON.stringify(compare);if(!applicationPending||applicationPending.key!==key){params.set('application_submission_id','APP-'+applicationRandom());applicationPending={key:key,params:params}}params=applicationPending.params;applicationSending=true;var buttons=Array.from(form.querySelectorAll('button')),controls=Array.from(form.querySelectorAll('input,select,textarea'));buttons.forEach(function(b){b.disabled=true});controls.forEach(function(c){c.dataset.appDisabled=c.disabled?'1':'0';c.disabled=true});msg.style.color='#0f766e';msg.textContent='กำลังบันทึกใบสมัคร กรุณารอเลขยืนยัน…';(async function(){try{if(!applicationConfigReady)await applicationConfig();var r=await applicationRequest(params);if(r.id!==params.get('application_submission_id'))throw Error('เลขยืนยันไม่ตรงกับใบสมัคร จึงยังไม่ล้างข้อมูล กรุณาติดต่อ HR');msg.style.color='#0f766e';msg.textContent='ส่งใบสมัครสำเร็จ · เลขรับ '+r.id;applicationPending=null;form.reset();document.getElementById('curAddr').style.display='none';toggleOL(false);if(form_reset_hook)form_reset_hook()}catch(e){msg.style.color='#b91c1c';msg.textContent='ยังยืนยันการส่งใบสมัครไม่ได้';applicationSubmitError(e)}finally{applicationSending=false;buttons.forEach(function(b){b.disabled=false});controls.forEach(function(c){c.disabled=c.dataset.appDisabled==='1';delete c.dataset.appDisabled})}})()}
 function applicationMasterToken(){try{if(parent!==window&&parent.HRU&&parent.HRU.token&&parent.HRU.user&&parent.HRU.user.role==='TA'&&typeof parent.hrCan==='function'&&parent.hrCan('apply'))return parent.HRU.token}catch(e){}return ''}
 function doLogin(){showHR()}
 function doLogout(){applicationHRToken='';ALL=[];VIEW=[];CUR=null;showForm()}
