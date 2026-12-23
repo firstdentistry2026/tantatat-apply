@@ -494,6 +494,28 @@
   .section > h2{font-size:17px;color:var(--brand-dark);margin:14px 0 4px;display:flex;align-items:center;gap:8px;}
   .section > h2 .num{background:var(--brand);color:#fff;border-radius:6px;font-size:13px;padding:2px 9px;font-weight:700;}
   .section .note{font-size:13px;color:var(--muted);margin:0 0 12px;}
+  .line-optional{font-weight:400;font-size:.83em;color:var(--muted)}
+  .grid-2>.field,.jobblock{min-width:0}
+  .work-period,.work-reason{grid-column:1/-1}
+  .work-period{padding:15px 16px;border-radius:10px;background:#f3faf8;border:1px solid var(--line);min-width:0}
+  .period-head,.period-head label,.period-selects{display:flex;align-items:center;gap:8px}
+  .period-head{justify-content:space-between;flex-wrap:wrap;margin-bottom:10px;color:var(--brand-dark)}
+  .period-head label{cursor:pointer;font-size:.93em;font-weight:500}
+  .period-head input{margin:0;accent-color:var(--brand);width:17px;height:17px}
+  .period-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .period-pair label{display:block;margin:0 0 5px;font-size:.94em;font-weight:500}
+  .period-selects select{min-width:0;flex:1 1 50%;background-color:white}
+  .period-selects select:disabled{background-color:#eef2f1;opacity:.75}
+  .period-total{display:block;margin-top:12px;font-size:.93em;color:var(--muted)}
+  .period-total[data-ready]{color:var(--brand-dark);font-weight:600}
+  .period-total[data-error]{color:#9b2828}
+  @media(max-width:720px){.period-dates{grid-template-columns:1fr;gap:10px}.work-period{padding:12px}.period-selects select{font-size:16px}}
+  .app-field-alert{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:9px 0 3px;padding:9px 12px;background:#fff5f3;color:#882e26;border:1px solid #efb9b0;border-radius:9px;font-size:.93em}
+  .app-field-alert span{flex:1 1 160px;overflow-wrap:anywhere}
+  .app-field-alert button{border:0;background:transparent;color:#882e26;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:30px;padding:2px 0}
+  #applicationForm [data-application-invalid]{scroll-margin-block:6rem}
+  @media print{.app-field-alert{display:none}}
+
   .field{margin:12px 0;}
   .field > label{display:block;font-weight:600;margin-bottom:5px;}
   .req{color:var(--req);font-weight:700;margin-left:3px;}
@@ -647,6 +669,7 @@
             <div class="field"><label>วัน/เดือน/ปีเกิด / Date of birth <span class="req">*</span></label><input type="date" name="dob" required="" max="2015-12-31" onclick="try{this.showPicker()}catch(e){}" onfocus="try{this.showPicker()}catch(e){}" style="cursor:pointer"></div>
             <div class="field"><label>Email <span class="req">*</span></label><input type="email" name="email" required=""></div>
             <div class="field"><label>หมายเลขโทรศัพท์ / Phone <span class="req">*</span></label><input type="tel" name="phone" inputmode="numeric" maxlength="10" pattern="[0-9]{9,10}" title="ตัวเลข 9-10 หลัก" placeholder="0812345678" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" required=""></div>
+            <div class="field"><label for="line_id">LINE ID <small class="line-optional">ไม่บังคับ</small></label><input type="text" id="line_id" name="line_id" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ไอดีสำหรับติดต่อทาง LINE"></div>
           </div>
           <div class="field"><label>ที่อยู่ตามทะเบียนบ้าน / Registered address <span class="req">*</span></label><textarea name="addr_reg" required=""></textarea></div>
           <div class="grid-3">
@@ -725,15 +748,41 @@
 
         <section class="section">
           <h2><span class="num">5</span> ประวัติการทำงาน / Employee History</h2>
-          <p class="note">เรียงจากที่ทำงานล่าสุด</p>
+          <p class="note">เรียงจากที่ทำงานล่าสุด คำนวณระยะเวลาโดยนับรวมเดือนเริ่มและเดือนสิ้นสุด</p>
           <fieldset class="jobblock">
             <legend>ที่ทำงานแห่งที่ 1</legend>
             <div class="field"><label>ชื่อบริษัท / หน่วยงาน <span class="req">*</span></label><input type="text" name="job1_company" required=""></div>
             <div class="grid-2">
               <div class="field"><label>ตำแหน่งงาน</label><input type="text" name="job1_position"></div>
-              <div class="field"><label>ระยะเวลาที่ทำงาน (เดือน/ปี ที่เริ่ม - สิ้นสุด)</label><input type="text" name="job1_period"></div>
               <div class="field"><label>เงินเดือนล่าสุด</label><input type="text" name="job1_salary"></div>
-              <div class="field"><label>เหตุผลที่ลาออก</label><input type="text" name="job1_reason"></div>
+              <div class="work-period" data-job="job1" role="group" aria-label="ระยะเวลาที่ทำงานแห่งที่ 1">
+                <div class="period-head">
+                  <strong>ระยะเวลาที่ทำงาน</strong>
+                  <label><input type="checkbox" id="job1_current" data-current> ยังทำงานอยู่</label>
+                </div>
+                <div class="period-dates">
+                  <div class="period-pair">
+                    <label for="job1_start_month">เริ่มงาน</label>
+                    <div class="period-selects">
+                      <select id="job1_start_month" aria-label="เดือนเริ่มงาน ที่ทำงานแห่งที่ 1" data-month="start"><option value="">เดือน</option></select>
+                      <select id="job1_start_year" aria-label="ปีเริ่มงาน ที่ทำงานแห่งที่ 1" data-year="start"><option value="">ปี พ.ศ.</option></select>
+                    </div>
+                  </div>
+                  <div class="period-pair">
+                    <label for="job1_end_month">สิ้นสุด</label>
+                    <div class="period-selects">
+                      <select id="job1_end_month" aria-label="เดือนสิ้นสุด ที่ทำงานแห่งที่ 1" data-month="end"><option value="">เดือน</option></select>
+                      <select id="job1_end_year" aria-label="ปีสิ้นสุด ที่ทำงานแห่งที่ 1" data-year="end"><option value="">ปี พ.ศ.</option></select>
+                    </div>
+                  </div>
+                </div>
+                <output aria-live="polite" class="period-total">เลือกเดือนและปีเพื่อดูระยะเวลาทำงาน</output>
+                <input type="hidden" name="job1_period">
+                <input type="hidden" name="job1_start">
+                <input type="hidden" name="job1_end">
+                <input type="hidden" name="job1_duration">
+              </div>
+              <div class="field work-reason"><label>เหตุผลที่ลาออก</label><input type="text" name="job1_reason"></div>
             </div>
           </fieldset>
           <fieldset class="jobblock">
@@ -741,9 +790,35 @@
             <div class="field"><label>ชื่อบริษัท / หน่วยงาน</label><input type="text" name="job2_company"></div>
             <div class="grid-2">
               <div class="field"><label>ตำแหน่งงาน</label><input type="text" name="job2_position"></div>
-              <div class="field"><label>ระยะเวลาที่ทำงาน (เดือน/ปี ที่เริ่ม - สิ้นสุด)</label><input type="text" name="job2_period"></div>
               <div class="field"><label>เงินเดือนล่าสุด</label><input type="text" name="job2_salary"></div>
-              <div class="field"><label>เหตุผลที่ลาออก</label><input type="text" name="job2_reason"></div>
+              <div class="work-period" data-job="job2" role="group" aria-label="ระยะเวลาที่ทำงานแห่งที่ 2">
+                <div class="period-head">
+                  <strong>ระยะเวลาที่ทำงาน</strong>
+                  <label><input type="checkbox" id="job2_current" data-current> ยังทำงานอยู่</label>
+                </div>
+                <div class="period-dates">
+                  <div class="period-pair">
+                    <label for="job2_start_month">เริ่มงาน</label>
+                    <div class="period-selects">
+                      <select id="job2_start_month" aria-label="เดือนเริ่มงาน ที่ทำงานแห่งที่ 2" data-month="start"><option value="">เดือน</option></select>
+                      <select id="job2_start_year" aria-label="ปีเริ่มงาน ที่ทำงานแห่งที่ 2" data-year="start"><option value="">ปี พ.ศ.</option></select>
+                    </div>
+                  </div>
+                  <div class="period-pair">
+                    <label for="job2_end_month">สิ้นสุด</label>
+                    <div class="period-selects">
+                      <select id="job2_end_month" aria-label="เดือนสิ้นสุด ที่ทำงานแห่งที่ 2" data-month="end"><option value="">เดือน</option></select>
+                      <select id="job2_end_year" aria-label="ปีสิ้นสุด ที่ทำงานแห่งที่ 2" data-year="end"><option value="">ปี พ.ศ.</option></select>
+                    </div>
+                  </div>
+                </div>
+                <output aria-live="polite" class="period-total">เลือกเดือนและปีเพื่อดูระยะเวลาทำงาน</output>
+                <input type="hidden" name="job2_period">
+                <input type="hidden" name="job2_start">
+                <input type="hidden" name="job2_end">
+                <input type="hidden" name="job2_duration">
+              </div>
+              <div class="field work-reason"><label>เหตุผลที่ลาออก</label><input type="text" name="job2_reason"></div>
             </div>
           </fieldset>
           <fieldset class="jobblock">
@@ -751,9 +826,35 @@
             <div class="field"><label>ชื่อบริษัท / หน่วยงาน</label><input type="text" name="job3_company"></div>
             <div class="grid-2">
               <div class="field"><label>ตำแหน่งงาน</label><input type="text" name="job3_position"></div>
-              <div class="field"><label>ระยะเวลาที่ทำงาน (เดือน/ปี ที่เริ่ม - สิ้นสุด)</label><input type="text" name="job3_period"></div>
               <div class="field"><label>เงินเดือนล่าสุด</label><input type="text" name="job3_salary"></div>
-              <div class="field"><label>เหตุผลที่ลาออก</label><input type="text" name="job3_reason"></div>
+              <div class="work-period" data-job="job3" role="group" aria-label="ระยะเวลาที่ทำงานแห่งที่ 3">
+                <div class="period-head">
+                  <strong>ระยะเวลาที่ทำงาน</strong>
+                  <label><input type="checkbox" id="job3_current" data-current> ยังทำงานอยู่</label>
+                </div>
+                <div class="period-dates">
+                  <div class="period-pair">
+                    <label for="job3_start_month">เริ่มงาน</label>
+                    <div class="period-selects">
+                      <select id="job3_start_month" aria-label="เดือนเริ่มงาน ที่ทำงานแห่งที่ 3" data-month="start"><option value="">เดือน</option></select>
+                      <select id="job3_start_year" aria-label="ปีเริ่มงาน ที่ทำงานแห่งที่ 3" data-year="start"><option value="">ปี พ.ศ.</option></select>
+                    </div>
+                  </div>
+                  <div class="period-pair">
+                    <label for="job3_end_month">สิ้นสุด</label>
+                    <div class="period-selects">
+                      <select id="job3_end_month" aria-label="เดือนสิ้นสุด ที่ทำงานแห่งที่ 3" data-month="end"><option value="">เดือน</option></select>
+                      <select id="job3_end_year" aria-label="ปีสิ้นสุด ที่ทำงานแห่งที่ 3" data-year="end"><option value="">ปี พ.ศ.</option></select>
+                    </div>
+                  </div>
+                </div>
+                <output aria-live="polite" class="period-total">เลือกเดือนและปีเพื่อดูระยะเวลาทำงาน</output>
+                <input type="hidden" name="job3_period">
+                <input type="hidden" name="job3_start">
+                <input type="hidden" name="job3_end">
+                <input type="hidden" name="job3_duration">
+              </div>
+              <div class="field work-reason"><label>เหตุผลที่ลาออก</label><input type="text" name="job3_reason"></div>
             </div>
           </fieldset>
         </section>
@@ -929,7 +1030,7 @@
   </div>
   <div class="toolbar">
     <div class="filters">
-      <div><label>🔍 ค้นหาชื่อ/นามสกุล</label><input type="text" id="f_name" placeholder="พิมพ์ชื่อ ไทย หรือ อังกฤษ..."></div>
+      <div><label>🔍 ค้นหาชื่อหรือ LINE ID</label><input type="text" id="f_name" placeholder="ชื่อ ชื่อเล่น หรือ LINE ID"></div>
       <div><label>ตำแหน่งที่สมัคร</label><select id="f_position"><option value="">ทั้งหมด</option></select></div>
       <div><label>ระดับการศึกษา</label><select id="f_edu"><option value="">ทั้งหมด</option></select></div>
       <div><label>เพศ</label><select id="f_gender"><option value="">ทั้งหมด</option></select></div>
@@ -954,6 +1055,7 @@
         <th data-k="edu_level">การศึกษา ⇅</th>
         <th data-k="phone">โทรศัพท์ ⇅</th>
         <th data-k="email">อีเมล ⇅</th>
+        <th data-k="line_id">LINE ID ⇅</th>
         <th data-k="expected_salary">เงินเดือนที่ต้องการ ⇅</th>
         <th>PDF</th>
       </tr></thead>
@@ -1053,6 +1155,66 @@
   /* ---------- ส่งใบสมัคร ---------- */
   var form=document.getElementById('applicationForm');
   var msg=document.getElementById('submitMsg');
+  // Store the human-readable period for older HR clients alongside its separate values.
+  const workPeriods = Array.from(form.querySelectorAll('[data-job]'));
+  const workMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน',
+    'กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  function bangkokMonth(){
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',year:'numeric',month:'numeric'}).formatToParts(new Date());
+    return {year:Number(parts.find(p=>p.type==='year').value)+543,month:Number(parts.find(p=>p.type==='month').value)};
+  }
+  function workDate(group,edge){
+    const m=group.querySelector('[data-month="'+edge+'"]'),y=group.querySelector('[data-year="'+edge+'"]');
+    const month=Number(m.value),year=Number(y.value);
+    // Optional month/year fields can also be left blank or partially known.
+    const label=[month?workMonths[month-1]:'',year?String(year):''].filter(Boolean).join(' ');
+    return {month,year,label,control:m};
+  }
+  function syncPeriod(group,today){
+    const current=group.querySelector('[data-current]').checked;
+    const start=workDate(group,'start'),end=current?{...today,label:'ปัจจุบัน'}:workDate(group,'end');
+    group.querySelectorAll('[data-month="end"],[data-year="end"]').forEach(s=>{s.disabled=current;});
+    const output=group.querySelector('output'),key=group.dataset.job;
+    const label=start.label&&end.label?start.label+' - '+end.label:
+      start.label?'เริ่ม '+start.label:end.label?'ถึง'+(current?'':' ')+end.label:'';
+    let duration='',error='';
+    if(start.month&&start.year&&end.month&&end.year){
+      const count=(end.year-start.year)*12+end.month-start.month+1;
+      if(count<=0) error=current?'เดือนเริ่มงานต้องไม่เกินเดือนปัจจุบัน':'เดือนสิ้นสุดต้องไม่อยู่ก่อนเดือนเริ่มงาน';
+      else{
+        const years=Math.floor(count/12),months=count%12;
+        duration=[years?years+' ปี':'',months?months+' เดือน':''].filter(Boolean).join(' ');
+      }
+    }
+    for(const [name,value] of Object.entries({period:label,start:start.label,end:end.label,duration})){
+      form.elements.namedItem(key+'_'+name).value=value;
+    }
+    output.toggleAttribute('data-ready',!!duration);
+    output.toggleAttribute('data-error',!!error);
+    const hint=current?'เลือกเดือนและปีเริ่มงานเพื่อคำนวณถึงเดือนปัจจุบัน':'เลือกเดือนและปีทั้งสองช่วงเพื่อดูระยะเวลาทำงาน';
+    output.textContent=error||(duration?'รวม '+duration+(current?' · ถึง'+workMonths[end.month-1]+' '+end.year:''):hint);
+    if(error)return {target:current?start.control:end.control,label:group.getAttribute('aria-label'),message:error};
+  }
+  function syncPeriods(){
+    const today=bangkokMonth();
+    return workPeriods.map(group=>syncPeriod(group,today)).filter(Boolean);
+  }
+  const initialMonth=bangkokMonth();
+  for(const group of workPeriods){
+    for(const select of group.querySelectorAll('[data-month]')){
+      workMonths.forEach((month,i)=>select.add(new Option(month,String(i+1))));
+    }
+    for(const select of group.querySelectorAll('[data-year]')){
+      for(let year=initialMonth.year;year>=2443;year--)select.add(new Option(String(year),String(year)));
+    }
+    group.addEventListener('change',()=>{
+      if(!syncPeriod(group,bangkokMonth()))group.querySelectorAll('[data-application-invalid]').forEach(applicationClearIssue);
+    });
+  }
+  form.addEventListener('reset',()=>queueMicrotask(syncPeriods));
+  window.addEventListener('pageshow',syncPeriods);
+  syncPeriods();
+
   form.addEventListener('submit',function(ev){applicationSubmit(ev)});
 
   /* ---------- HR Dashboard ---------- */
@@ -1094,7 +1256,7 @@
     var pos=document.getElementById('f_position').value, edu=document.getElementById('f_edu').value, gen=document.getElementById('f_gender').value;
     var from=document.getElementById('f_from').value, to=document.getElementById('f_to').value;
     VIEW=ALL.filter(function(o){
-      if(name){ var hay=(fullTH(o)+' '+fullEN(o)+' '+g(o,'nickname')).toLowerCase(); if(hay.indexOf(name)<0) return false; }
+      if(name){ var hay=(fullTH(o)+' '+fullEN(o)+' '+g(o,'nickname')+' '+g(o,'line_id')).toLowerCase(); if(hay.indexOf(name)<0) return false; }
       if(pos&&g(o,'position')!==pos) return false;
       if(edu&&g(o,'edu_level')!==edu) return false;
       if(gen&&g(o,'gender')!==gen) return false;
@@ -1108,11 +1270,12 @@
     var tb=document.getElementById('tbody'); tb.innerHTML='';
     VIEW.forEach(function(o){
       var tr=document.createElement('tr'); tr.onclick=function(){openDetail(o);};
-      tr.innerHTML='<td>'+g(o,'timestamp')+'</td>'+
-        '<td><span class="pill">'+g(o,'position')+'</span></td>'+
-        '<td>'+fullTH(o)+'<br><small style="color:#6b7280">'+fullEN(o)+'</small></td>'+
-        '<td>'+g(o,'nickname')+'</td><td>'+g(o,'gender')+'</td><td>'+g(o,'edu_level')+'</td>'+
-        '<td>'+g(o,'phone')+'</td><td>'+g(o,'email')+'</td><td>'+g(o,'expected_salary')+'</td><td><button class="pdfbtn">📄 PDF</button></td>';
+      const cell=k=>esc(g(o,k));
+      tr.innerHTML='<td>'+cell('timestamp')+'</td>'+
+        '<td><span class="pill">'+cell('position')+'</span></td>'+
+        '<td>'+esc(fullTH(o))+'<br><small style="color:#6b7280">'+esc(fullEN(o))+'</small></td>'+
+        '<td>'+cell('nickname')+'</td><td>'+cell('gender')+'</td><td>'+cell('edu_level')+'</td>'+
+        '<td>'+cell('phone')+'</td><td>'+cell('email')+'</td><td>'+cell('line_id')+'</td><td>'+cell('expected_salary')+'</td><td><button class="pdfbtn">📄 PDF</button></td>';
       tr.querySelector('.pdfbtn').onclick=function(ev){ev.stopPropagation();exportPDF(o);};
       tb.appendChild(tr);
     });
@@ -1147,14 +1310,28 @@
     ['— เรื่องทั่วไป —',null],
     ['ญาติในบริษัท','g_relative'],['เคยทำงานกับ Tantatat','g_worked'],['ทำงานกะ','g_shift'],['กำลังศึกษา','g_study'],['ไปต่างจังหวัด','g_travel'],['ล้มละลาย','g_bankrupt'],['คำรับรอง','certify'],['ยินยอม PDPA','consent']
   ];
+  const detailsAfter={
+    phone:[['LINE ID','line_id']],addr_current:[['ที่อยู่ปัจจุบัน (ตัวเลือก)','addr_current_opt']],
+    spouse_name:[['ที่ทำงานคู่สมรส','spouse_work'],['โทรศัพท์คู่สมรส','spouse_phone']],
+    en_understand:[['มีความสามารถภาษาอื่น','other_lang_opt']],
+    g_relative:[['ญาติ / คนรู้จัก (ระบุ)','g_relative_other']],g_worked:[['เคยทำงาน (ระบุ)','g_worked_other']]
+  };
+  const extraDetails=Object.values(detailsAfter).flat();
+  const jobDates=[];
+  for(const i of [1,2,3]){
+    const total=['รวมระยะเวลา '+i,'job'+i+'_duration'];
+    detailsAfter['job'+i+'_period']=[total];
+    jobDates.push(['เริ่มงาน '+i,'job'+i+'_start'],['สิ้นสุด '+i,'job'+i+'_end'],total);
+  }
+  const detailLabels=LABELS.flatMap(p=>[p,...(detailsAfter[p[1]]||[])]);
   function openDetail(o){
     CUR=o; document.getElementById('m_title').textContent='รายละเอียด: '+fullTH(o);
     var html='';
-    var ph=g(o,'photo'); if(ph.indexOf('data:image')===0){ html+='<div style="text-align:center;margin-bottom:12px"><img src="'+ph+'" style="width:120px;height:160px;object-fit:cover;border:1px solid #d1d5db;border-radius:8px"></div>'; }
-    LABELS.forEach(function(p){
+    var ph=g(o,'photo'); if(applicationPhoto(ph)){ html+='<div style="text-align:center;margin-bottom:12px"><img src="'+ph+'" style="width:120px;height:160px;object-fit:cover;border:1px solid #d1d5db;border-radius:8px"></div>'; }
+    detailLabels.forEach(function(p){
       if(p[1]===null){ html+='<h4>'+p[0].replace(/—/g,'').trim()+'</h4>'; return; }
       var val=typeof p[1]==='function'?p[1](o):g(o,p[1]);
-      html+='<div class="drow"><div class="k">'+p[0]+'</div><div>'+(val||'-')+'</div></div>';
+      html+='<div class="drow"><div class="k">'+p[0]+'</div><div>' +esc(val||'-')+'</div></div>';
     });
     html+='<h4>ลายเซ็นที่บันทึกกับใบสมัคร</h4><div class="grid-2"><div>ใบสมัคร'+(applicationSignatureImage(o,'application_signature')||'<p>ไม่ได้แนบลายเซ็น</p>')+'</div><div>PDPA'+(applicationSignatureImage(o,'pdpa_signature')||'<p>ไม่ได้แนบลายเซ็น</p>')+'</div></div>';
     document.getElementById('m_body').innerHTML=html;
@@ -1167,19 +1344,28 @@
   function bx(on){ return on?'[<b>✓</b>]':'[&nbsp;&nbsp;]'; }
   function calcAge(dob){ if(!dob) return ''; var d=new Date(dob); if(isNaN(d)) return ''; var n=new Date(); var a=n.getFullYear()-d.getFullYear(); if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate())) a--; return a; }
   function thDate(v){ if(!v) return ''; var d=new Date(v); if(isNaN(d)) return esc(v); return d.getDate()+'/'+(d.getMonth()+1)+'/'+(d.getFullYear()+543); }
-  function splitPeriod(p){ p=String(p||''); var m=p.split(/\s*[-–]\s*/); return m.length>=2?[m[0],m.slice(1).join('-')]:[p,'']; }
-
+  function applicationPhoto(value){return /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/]+=*$/i.test(value);}
   function applicationSignatureImage(o,key){var v=g(o,key);if(!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)||v.length>45000)return '';return '<img alt="ลายเซ็นลายมือผู้สมัคร" src="'+v+'" style="display:block;width:180px;height:54px;object-fit:contain;margin:0 0 0 auto">'}
   function buildPrintHTML(o){
     var V=function(k){return esc(g(o,k));};
-    var curAddr = g(o,'addr_current_opt')==='same' ? 'ตามที่อยู่ทะเบียนบ้าน' : V('addr_current');
+    var curAddr = g(o,'addr_current_opt')==='same' ? 'ตามที่อยู่ทะเบียนบ้าน' :
+      (g(o,'addr_current_opt')==='notsame'?'ต่างจากทะเบียนบ้าน ':'')+V('addr_current');
     var regAddr = [V('addr_reg'),'แขวง/ตำบล '+V('addr_subdistrict'),'เขต/อำเภอ '+V('addr_district'),'จ.'+V('addr_province'),V('addr_postal')].join(' ');
     var sk=g(o,'skills');
     var has=function(x){return sk.indexOf(x)>=0;};
     var lvl=g(o,'edu_level');
     var eduRows=[['ประถมศึกษา',['ประถมศึกษา']],['มัธยมศึกษาตอนต้น',['มัธยมศึกษาตอนต้น (ม.ต้น)']],['มัธยมศึกษาตอนปลาย',['มัธยมศึกษาตอนปลาย (ม.ปลาย)']],['ปวช.',['ปวช.']],['ปวส.',['ปวส.']],['ปริญญาตรี',['ปริญญาตรี']],['ปริญญาโทขึ้นไป',['ปริญญาโท','ปริญญาเอก']]];
     var edu=eduRows.map(function(r){var m=r[1].indexOf(lvl)>=0; return '<tr><td>'+r[0]+'</td><td>'+(m?V('edu_school'):'')+'</td><td>'+(m?V('edu_major'):'')+'</td><td>'+(m?V('edu_year'):'')+'</td><td>'+(m?V('edu_gpa'):'')+'</td></tr>';}).join('');
-    var jobs=[1,2,3,4].map(function(i){ if(i>3||!g(o,'job'+i+'_company')) return '<tr class="e"><td></td><td></td><td></td><td></td><td></td><td></td></tr>'; var pr=splitPeriod(g(o,'job'+i+'_period')); return '<tr><td>'+esc(pr[0])+'</td><td>'+esc(pr[1])+'</td><td>'+V('job'+i+'_company')+'</td><td>'+V('job'+i+'_position')+'</td><td>'+V('job'+i+'_salary')+'</td><td>'+V('job'+i+'_reason')+'</td></tr>';}).join('');
+    var jobs=[1,2,3].map(function(i){
+      const key='job'+i+'_';
+      // Older applications have only a free-text period. Preserve it verbatim.
+      const period=V(key+'period')||[V(key+'start'),V(key+'end')].filter(Boolean).join(' - ');
+      const total=V(key+'duration');
+      const rest=['company','position','salary','reason'].map(k=>V(key+k));
+      if(!(period||total||rest.some(Boolean)))return '<tr class="e"><td colspan="2"></td><td></td><td></td><td></td><td></td></tr>';
+      return '<tr><td colspan="2">'+period+(total?'<br><b>รวม '+total+'</b>':'')+'</td>'+
+        rest.map(text=>'<td>'+text+'</td>').join('')+'</tr>';
+    }).join('');
     var yes=g(o,'consent')==='ยินยอม';
     var cr=function(t){return '<div class="cr"><span>'+t+'</span><span>'+bx(yes)+' ยินยอม</span><span>'+bx(!yes&&g(o,'consent'))+' ไม่ยินยอม</span></div>';};
     var foot='<div class="foot">บริษัท ทันตะทัตถ์ คลินิก จำกัด<br>เลขที่ 183 อาคารรีเจ้นท์ เฮ้าส์ ชั้นที่ 11 ถนนราชดำริห์ แขวงลุมพินี เขตปทุมวัน กรุงเทพมหานคร 10330</div>';
@@ -1189,7 +1375,7 @@
      +'.foot{text-align:right;font-size:10px;margin-top:8px}.cr{display:grid;grid-template-columns:1fr 110px 110px;padding:7px 0 7px 20px}.consent h2{text-align:center;font-size:17px;margin:4px 0}.consent p{line-height:1.8}.sig{text-align:right;margin-top:18px;line-height:1.9}.certification{font-size:11px;line-height:1.45}.consent .sig{margin-top:20px}';
     var h='<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ใบสมัคร - '+esc(fullTH(o))+'</title><style>'+css+'</style></head><body>';
     // ---- page 1
-    h+='<div class="page"><div class="print-content"><div class="hd"><img src="'+LOGO_SRC+'"><h1>ใบสมัครงาน / APPLICATION FORM</h1><div class="photo">'+(g(o,'photo').indexOf('data:image')===0?'<img src="'+g(o,'photo')+'" style="width:100%;height:100%;object-fit:cover">':'')+'</div></div>';
+    h+='<div class="page"><div class="print-content"><div class="hd"><img src="'+LOGO_SRC+'"><h1>ใบสมัครงาน / APPLICATION FORM</h1><div class="photo">'+(applicationPhoto(g(o,'photo'))?'<img src="'+g(o,'photo')+'" style="width:100%;height:100%;object-fit:cover">':'')+'</div></div>';
     h+='<div class="warn">คำเตือน: โปรดอ่านและพิจารณาให้เข้าใจก่อนเขียนข้อความลงในใบสมัคร หากภายหลังการจ้างปรากฏว่าข้อความที่ท่านแจ้งไว้ไม่เป็นความจริง ถือว่าสภาพพนักงานสิ้นสุดลงทันที<br>(Please read instruction carefully. False statements may result in immediate termination.)</div>';
     h+='<table>';
     h+='<tr><td colspan="6" class="sh">ตำแหน่งงาน / Job Position</td></tr>';
@@ -1197,26 +1383,26 @@
     h+='<tr><td colspan="6" class="sh">ประวัติส่วนตัว / Personal Information</td></tr>';
     h+='<tr><td colspan="3">ชื่อ-สกุล (ไทย): <span class="v">'+esc(fullTH(o))+'</span></td><td colspan="3">Name-Surname (English): <span class="v">'+esc(fullEN(o))+'</span></td></tr>';
     h+='<tr><td colspan="2">ชื่อเล่น / Nickname: <span class="v">'+V('nickname')+'</span></td><td colspan="4">อีเมล / Email: <span class="v">'+V('email')+'</span></td></tr>';
-    h+='<tr><td colspan="2">วัน/เดือน/ปีเกิด: <span class="v">'+thDate(g(o,'dob'))+'</span></td><td>อายุ: <span class="v">'+calcAge(g(o,'dob'))+'</span></td><td colspan="2">สัญชาติ: <span class="v">'+V('nationality')+'</span></td><td>เพศ: '+bx(g(o,'gender')==='ชาย')+' ชาย '+bx(g(o,'gender')==='หญิง')+' หญิง</td></tr>';
+    h+='<tr><td colspan="2">วัน/เดือน/ปีเกิด: <span class="v">'+thDate(g(o,'dob'))+'</span></td><td>อายุ: <span class="v">'+calcAge(g(o,'dob'))+'</span></td><td colspan="2">สัญชาติ: <span class="v">'+V('nationality')+'</span></td><td>เพศ: '+bx(g(o,'gender')==='ชาย')+' ชาย '+bx(g(o,'gender')==='หญิง')+' หญิง '+bx(g(o,'gender')==='อื่นๆ')+' อื่น ๆ</td></tr>';
     h+='<tr><td colspan="5">ที่อยู่ตามทะเบียนบ้าน: <span class="v">'+regAddr+'</span></td><td>โทรศัพท์: <span class="v">'+V('phone')+'</span></td></tr>';
-    h+='<tr><td colspan="5">ที่อยู่ปัจจุบัน: <span class="v">'+curAddr+'</span></td><td>โทรศัพท์: <span class="v">'+V('phone')+'</span></td></tr>';
+    h+='<tr><td colspan="5">ที่อยู่ปัจจุบัน: <span class="v">'+curAddr+'</span></td><td>LINE ID: <span class="v">'+V('line_id')+'</span></td></tr>';
     h+='<tr><td colspan="3">บัตรประชาชนเลขที่: <span class="v">'+V('national_id')+'</span></td><td colspan="3">ผู้ออกให้:</td></tr>';
     h+='<tr><td colspan="2">วันออกบัตร:</td><td>วันหมดอายุ:</td><td colspan="2">เลขผู้เสียภาษี:</td><td>บัตรประกันสังคม:</td></tr>';
     h+='<tr><td colspan="6" class="sh blue">ข้อมูลครอบครัวและสรีระ (ข้อมูลทางเลือก ไม่บังคับกรอก - Optional)</td></tr>';
     var ms=g(o,'marital');
-    h+='<tr><td>น้ำหนัก: <span class="v">'+V('weight')+'</span> กก.</td><td>ส่วนสูง: <span class="v">'+V('height')+'</span> ซม.</td><td colspan="4">สถานภาพ: '+['โสด','สมรส','หม้าย','หย่า','แยกกันอยู่'].map(function(x){return bx(ms===x)+' '+x;}).join(' &nbsp; ')+'</td></tr>';
+    h+='<tr><td>น้ำหนัก: <span class="v">'+V('weight')+'</span> กก.</td><td>ส่วนสูง: <span class="v">'+V('height')+'</span> ซม.</td><td colspan="4">สถานภาพ: '+['โสด','สมรส','หม้าย','หย่า','แยกกันอยู่','ไม่ระบุ'].map(function(x){return bx(ms===x)+' '+x;}).join(' &nbsp; ')+'</td></tr>';
     h+='<tr><td colspan="2">ชื่อบิดา: <span class="v">'+V('father_name')+'</span></td><td colspan="3">อาชีพ: <span class="v">'+V('father_occ')+'</span></td><td>'+bx(0)+' มีชีวิต '+bx(0)+' เสียชีวิต</td></tr>';
     h+='<tr><td colspan="2">ชื่อมารดา: <span class="v">'+V('mother_name')+'</span></td><td colspan="3">อาชีพ: <span class="v">'+V('mother_occ')+'</span></td><td>'+bx(0)+' มีชีวิต '+bx(0)+' เสียชีวิต</td></tr>';
     h+='<tr><td colspan="2">ชื่อคู่สมรส: <span class="v">'+V('spouse_name')+'</span></td><td colspan="3">สถานที่ทำงาน: <span class="v">'+V('spouse_work')+'</span></td><td>โทร: <span class="v">'+V('spouse_phone')+'</span></td></tr>';
     h+='<tr><td colspan="6">จำนวนบุตร: <span class="v">'+(V('children')||'.........')+'</span> คน</td></tr>';
     h+='<tr><td colspan="6" class="sh">สุขภาพ / Health</td></tr>';
     var hl=g(o,'health');
-    h+='<tr><td colspan="6"><b>ท่านมีข้อจำกัดทางร่างกาย หรือปัญหาสุขภาพ ที่อาจเป็นอุปสรรคต่อการปฏิบัติงานในตำแหน่งที่สมัคร หรือไม่?</b><br>'+bx(hl==='ไม่มี')+' ไม่มี (No)<br>'+bx(hl==='มี')+' มี โปรดระบุเพื่อบริษัทจะได้พิจารณาจัดสิ่งอำนวยความสะดวกที่เหมาะสม (Yes, please specify): <span class="v">'+V('health_other')+'</span></td></tr>';
+    h+='<tr><td colspan="6">ข้อจำกัดทางร่างกาย: <span class="v">'+V('physical_limit')+'</span><br><b>ท่านมีข้อจำกัดทางร่างกาย หรือปัญหาสุขภาพ ที่อาจเป็นอุปสรรคต่อการปฏิบัติงานในตำแหน่งที่สมัคร หรือไม่?</b><br>'+bx(hl==='ไม่มี')+' ไม่มี (No)<br>'+bx(hl==='มี')+' มี โปรดระบุเพื่อบริษัทจะได้พิจารณาจัดสิ่งอำนวยความสะดวกที่เหมาะสม (Yes, please specify): <span class="v">'+V('health_other')+'</span></td></tr>';
     h+='<tr><td colspan="6" class="sh">ภาระทางทหาร / Military Service</td></tr>';
     var mi=g(o,'military');
     h+='<tr><td colspan="6">'+bx(mi==='ได้รับการยกเว้น')+' ได้รับการยกเว้น &nbsp;&nbsp;&nbsp; '+bx(mi==='รด')+' สำเร็จวิชารักษาดินแดน (รด.) &nbsp;&nbsp;&nbsp; '+bx(mi==='ปลดประจำการ')+' ปลดประจำการทหาร</td></tr>';
     h+='<tr><td colspan="6" class="sh">ประวัติการทำงาน / Employee History</td></tr>';
-    h+='<tr><th>จาก (From)</th><th>ถึง (To)</th><th>ชื่อสถานที่ทำงาน</th><th>ตำแหน่งสุดท้าย</th><th>เงินเดือน</th><th>สาเหตุที่ออก</th></tr>'+jobs;
+    h+='<tr><th colspan="2">ช่วงเวลาทำงาน / ระยะเวลา</th><th>ชื่อสถานที่ทำงาน</th><th>ตำแหน่งสุดท้าย</th><th>เงินเดือน</th><th>สาเหตุที่ออก</th></tr>'+jobs;
     h+='</table>'+foot+'</div></div>';
     // ---- page 2
     h+='<div class="page"><div class="print-content"><table>';
@@ -1267,7 +1453,12 @@
 
   function exportCSV(){
     if(!VIEW.length){ alert('ไม่มีข้อมูลให้ export'); return; }
-    var cols=LABELS.filter(function(p){return p[1]!==null;});
+    var cols=LABELS.filter(p=>p[1]!==null).concat(extraDetails,jobDates,[
+      ['คำนำหน้า','title'],['ชื่อ (ไทย)','firstname_th'],['นามสกุล (ไทย)','lastname_th'],
+      ['ชื่อ (อังกฤษ)','firstname_en'],['นามสกุล (อังกฤษ)','lastname_en'],
+      ['รหัสรับใบสมัคร','application_submission_id'],['เวลาลงนามใบสมัคร','application_signature_at'],
+      ['เวลาลงนาม PDPA','pdpa_signature_at'],['แนบรูปถ่าย',o=>g(o,'photo')?'มี':'ไม่มี']
+    ]);
     var head=['เวลาที่ส่ง'].concat(cols.map(function(p){return p[0];}));
     var lines=[head.map(csvCell).join(',')];
     VIEW.forEach(function(o){
@@ -1276,8 +1467,13 @@
     });
     var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='applicants_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   }
-  function csvCell(v){ v=(v===undefined||v===null)?'':String(v); if(/[",\n]/.test(v)) v='"'+v.replace(/"/g,'""')+'"'; return v; }
+  function csvCell(v){
+    v=String(v??'');
+    if(/^[\s\uFEFF]*[=+@-]/.test(v)&&v.length>1&&!/^@[a-zA-Z0-9_.-]+$/.test(v)&&!/^[+-]\d+(?:\.\d+)?$/.test(v))v="'"+v;
+    return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  }
 </script>
 
 
@@ -1286,20 +1482,32 @@
  function note(text,bad){var m=document.getElementById('applicationSignatureMessage');m.textContent=text;m.setAttribute('role',bad?'alert':'status');m.className=bad?'app-signature-message error':'app-signature-message';}
  function clear(id,explain){var p=pads[id];p.attempted=false;p.points=[];p.strokes=[];p.drawing=false;p.canvas.getContext('2d').clearRect(0,0,600,180);document.getElementById(id+'Value').value='';document.getElementById(id+'At').value='';document.getElementById(id+'Strokes').value='';document.getElementById(id+'Status').textContent=explain||'ยังไม่ได้ลงลายเซ็น';}
  function ink(id){var p=pads[id],xs=p.points.map(function(x){return x[0]});return xs.length>=6&&Math.max.apply(null,xs)-Math.min.apply(null,xs)>=12}
- function capture(id){var p=pads[id];if(p.drawing||!ink(id)){document.getElementById(id+'Value').value='';return false}var png=p.canvas.toDataURL('image/png');if(png.length>MAX){note('ลายเซ็นมีรายละเอียดมากเกินไป กรุณาล้างและเซ็นใหม่',true);return false}const value=document.getElementById(id+'Value'),at=document.getElementById(id+'At'),strokes=document.getElementById(id+'Strokes'),encoded=JSON.stringify(p.strokes);if(value.value!==png||strokes.value!==encoded||!at.value){value.value=png;at.value=new Date().toISOString();strokes.value=encoded;}document.getElementById(id+'Status').textContent='ลงลายเซ็นแล้ว';return true}
+ function capture(id){var p=pads[id];if(p.drawing||!ink(id)){document.getElementById(id+'Value').value='';return false}var png=p.canvas.toDataURL('image/png');if(png.length>MAX){note('ลายเซ็นมีรายละเอียดมากเกินไป กรุณาล้างและเซ็นใหม่',true);return false}const value=document.getElementById(id+'Value'),at=document.getElementById(id+'At'),strokes=document.getElementById(id+'Strokes'),encoded=JSON.stringify(p.strokes);if(value.value!==png||strokes.value!==encoded||!at.value){value.value=png;at.value=new Date().toISOString();strokes.value=encoded;}document.getElementById(id+'Status').textContent='ลงลายเซ็นแล้ว';applicationClearIssue(p.canvas);return true}
  ['applicationSignature','pdpaSignature'].forEach(function(id){var c=document.getElementById(id),ctx=c.getContext('2d'),p=pads[id]={canvas:c,points:[],strokes:[],drawing:false};ctx.strokeStyle='#172b4d';ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';function point(e){var r=c.getBoundingClientRect();return [Math.round(Math.max(0,Math.min(600,(e.clientX-r.left)*600/(r.width||600)))*100)/100,Math.round(Math.max(0,Math.min(180,(e.clientY-r.top)*180/(r.height||180)))*100)/100]}
  c.addEventListener('pointerdown',function(e){if(window.applicationSending||e.button&&e.button!==0)return;e.preventDefault();p.attempted=true;p.drawing=true;p.current=[point(e)];p.strokes.push(p.current);p.points.push(p.current[0]);ctx.beginPath();ctx.moveTo.apply(ctx,p.current[0]);if(c.setPointerCapture)c.setPointerCapture(e.pointerId)});
  c.addEventListener('pointermove',function(e){if(!p.drawing||p.points.length>=2500)return;e.preventDefault();var q=point(e);p.current.push(q);p.points.push(q);ctx.lineTo.apply(ctx,q);ctx.stroke()});
  function end(){if(!p.drawing)return;p.drawing=false;p.strokes=p.strokes.filter(function(s){return s.length>1});p.points=[].concat.apply([],p.strokes);capture(id)}c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);c.addEventListener('lostpointercapture',end);document.getElementById(id+'Clear').onclick=function(){clear(id);note('ล้างลายเซ็นแล้ว สามารถเซ็นใหม่ในกรอบได้')};
  });
  form.addEventListener('reset',function(){setTimeout(function(){Object.keys(pads).forEach(function(id){clear(id)});note('')},0)});
- function changed(e){var target=e.target;if(target.name==='consent'&&document.getElementById('pdpaChoiceSummary')){var choice=form.querySelector('[name=consent]:checked');document.getElementById('pdpaChoiceSummary').textContent='ตัวเลือก PDPA ของคุณ: '+(choice?choice.value:'ยังไม่ได้เลือก');}if(target.closest('.app-signature-pad')||target.type==='hidden')return;var identity=['title','firstname_th','lastname_th'].indexOf(target.name)>=0;Object.keys(pads).forEach(function(id){if(!ink(id))return;if(id==='applicationSignature'||identity||target.name==='consent'){clear(id,'ข้อมูลเปลี่ยน ล้างลายเซ็นเดิมแล้ว');note('แก้ไขข้อมูลแล้ว กรุณาลงชื่อใหม่ก่อนส่ง',false)}})}form.addEventListener('input',changed);form.addEventListener('change',changed);
+ // A text input's change event can be delayed until after a canvas signature.
+ // Invalidate once per actual edit, not a second time on blur.
+ const editedControls=new WeakMap();
+ function changed(e){
+   var target=e.target;
+   const state=target.value+'|'+target.checked;
+   if(e.type==='input')editedControls.set(target,state);
+   if(e.type==='change'){
+     const alreadyProcessed=editedControls.get(target)===state;
+     editedControls.delete(target);
+     if(alreadyProcessed)return;
+   }
+   if(target.name==='consent'&&document.getElementById('pdpaChoiceSummary')){var choice=form.querySelector('[name=consent]:checked');document.getElementById('pdpaChoiceSummary').textContent='ตัวเลือก PDPA ของคุณ: '+(choice?choice.value:'ยังไม่ได้เลือก');}if(target.closest('.app-signature-pad')||target.type==='hidden')return;var identity=['title','firstname_th','lastname_th'].indexOf(target.name)>=0;Object.keys(pads).forEach(function(id){if(!ink(id))return;if(id==='applicationSignature'||identity||target.name==='consent'){clear(id,'ข้อมูลเปลี่ยน ล้างลายเซ็นเดิมแล้ว');note('แก้ไขข้อมูลแล้ว กรุณาลงชื่อใหม่ก่อนส่ง',false)}})}form.addEventListener('input',changed);form.addEventListener('change',changed);
  function optionalValid(id){var p=pads[id];return !p.attempted||(!p.drawing&&p.strokes.length<=100&&capture(id));}
  window.ApplicationSignature={clear:clear,valid:ink,capture:capture,optionalValid:optionalValid};
 })();
 </script><script>var applicationHRToken='',applicationPending=null,applicationSending=false,applicationConfigReady=false;
 function applicationRandom(){return crypto.randomUUID().replace(/-/g,'')}
-function applicationConfig(){return new Promise(function(resolve,reject){var cb='appSigCb'+Date.now()+Math.random().toString(36).slice(2),s=document.createElement('script'),timer;function end(){clearTimeout(timer);s.remove();delete window[cb]}window[cb]=function(r){end();if(r&&r.release==='R12.3-APPLICATION-RESTORED'&&r.policyVersion==='application-signatures-2026-11-17-v1'){applicationConfigReady=true;resolve(r)}else reject(Error('Apps Script ใบสมัครยังไม่รองรับลายเซ็น กรุณาให้ HR ติดตั้ง Application_Backend_R12_3.gs และ Deploy New version ก่อนส่ง'))};s.src=GAS_WEB_APP_URL+'?action=applicationConfig&callback='+cb;s.onerror=function(){end();reject(Error('ตรวจระบบใบสมัครไม่ได้ กรุณาตรวจการเชื่อมต่อแล้วลองใหม่'))};timer=setTimeout(function(){end();reject(Error('รอตรวจระบบใบสมัครนานเกินไป กรุณาลองใหม่'))},15000);document.body.appendChild(s)})}
+function applicationConfig(){return new Promise(function(resolve,reject){var cb='appSigCb'+Date.now()+Math.random().toString(36).slice(2),s=document.createElement('script'),timer;function end(){clearTimeout(timer);s.remove();delete window[cb]}window[cb]=function(r){end();if(r&&r.release==='R12.3-APPLICATION-RESTORED'&&r.policyVersion==='application-signatures-2026-11-17-v1'){if(!r.lineId||!r.jobPeriods){reject(Error('ระบบยังไม่พร้อมบันทึก LINE ID และประวัติงาน กรุณาลองใหม่อีกครั้ง'));return}applicationConfigReady=true;resolve(r)}else reject(Error('Apps Script ใบสมัครยังไม่รองรับลายเซ็น กรุณาให้ HR ติดตั้ง Application_Backend_R12_3.gs และ Deploy New version ก่อนส่ง'))};s.src=GAS_WEB_APP_URL+'?action=applicationConfig&callback='+cb;s.onerror=function(){end();reject(Error('ตรวจระบบใบสมัครไม่ได้ กรุณาตรวจการเชื่อมต่อแล้วลองใหม่'))};timer=setTimeout(function(){end();reject(Error('รอตรวจระบบใบสมัครนานเกินไป กรุณาลองใหม่'))},15000);document.body.appendChild(s)})}
 function applicationFrameRequest(params,timeoutMs){return new Promise(function(resolve,reject){var token=applicationRandom()+applicationRandom(),id='applicationReceipt'+token,frame=document.createElement('iframe'),f=document.createElement('form'),timer;frame.name=id;frame.title='รับเลขยืนยันใบสมัคร';frame.style.display='none';f.style.display='none';f.method='POST';f.action=GAS_WEB_APP_URL;f.target=id;var p=new URLSearchParams(params);p.set('reply_mode','iframe');p.set('receipt_token',token);p.set('reply_origin',applicationReplyOrigin());p.forEach(function(v,k){var el=document.createElement('input');el.type='hidden';el.name=k;el.value=v;f.appendChild(el)});function cleanup(){clearTimeout(timer);window.removeEventListener('message',receive);f.remove();frame.remove()}function receive(e){var o=e.data;if(!o||o.type!=='tantatat-application-receipt'||o.receiptToken!==token||!/^https:\/\/(?:[a-z0-9-]+\.)*(?:googleusercontent\.com|script\.google\.com)$/i.test(e.origin))return;cleanup();resolve(o.result)}window.addEventListener('message',receive);timer=setTimeout(function(){cleanup();reject(Error(p.get('action')==='applicationHRRead'?'หมดเวลารอข้อมูลใบสมัคร กรุณาตรวจ deployment ของ Apps Script ใบสมัคร':'ยังไม่ได้รับเลขยืนยัน ข้อมูลและลายเซ็นยังอยู่ กรุณากดส่งอีกครั้งโดยไม่กรอกใหม่ ระบบใช้รหัสเดิมเพื่อป้องกันรายการซ้ำ'))},timeoutMs||45000);document.body.append(frame,f);HTMLFormElement.prototype.submit.call(f)})}
 async function applicationRequest(params){var p=new URLSearchParams(params),r;try{var controller=new AbortController(),timer=setTimeout(function(){controller.abort()},15000);try{var response=await fetch(GAS_WEB_APP_URL,{method:'POST',body:p,signal:controller.signal});r=await response.json()}finally{clearTimeout(timer)}}catch(e){r=await applicationFrameRequest(p)}if(!r||r.release!=='R12.3-APPLICATION-RESTORED')throw Error('ตัวบันทึกใบสมัครไม่ตรงรุ่น กรุณาติดต่อ HR');if(r.status!=='ok'){const failure=Error(r.message||'บันทึกใบสมัครไม่สำเร็จ');failure.field=r.field;throw failure}return r}
 function applicationFieldLabel(control) {
@@ -1356,6 +1564,7 @@ function applicationValidationIssues(form) {
       issues.push({target:control, label:applicationFieldLabel(control), message:hint(control)});
     }
   }
+  issues.push(...syncPeriods());
   for (const id of ['applicationSignature', 'pdpaSignature']) {
     const target = document.getElementById(id);
     if (!window.ApplicationSignature.valid(id) || !window.ApplicationSignature.optionalValid(id)) {
@@ -1367,28 +1576,71 @@ function applicationValidationIssues(form) {
     issues.push({target:form.querySelector('[type=submit]'), label:'การส่งใบสมัคร',
       message:'หน้านี้เป็นตัวอย่าง กรุณาเปิดหน้าใบสมัครจริงเพื่อส่งข้อมูล'});
   }
-  return issues;
+  // Canvas signatures are outside form.elements. Use the actual order on the page.
+  return issues.sort((a,b)=>a.target===b.target?0:(a.target.compareDocumentPosition(b.target)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1));
 }
 const applicationErrorDialog = document.getElementById('applicationErrorDialog');
 const applicationErrorList = document.getElementById('applicationErrorList');
 const applicationContinue = document.getElementById('applicationErrorContinue');
 
+const fieldAlert=document.createElement('div');
+fieldAlert.className='app-field-alert';
+fieldAlert.id='applicationFieldAlert';
+fieldAlert.setAttribute('role','alert');
+let alertTarget=null;
+function clearFieldAlert(){
+  if(alertTarget)alertTarget.removeAttribute('aria-describedby');
+  alertTarget=null;
+  fieldAlert.remove();
+}
+
 function applicationClearIssue(control) {
   if (!control.hasAttribute('data-application-invalid')) return;
+  if(control===alertTarget)clearFieldAlert();
   control.removeAttribute('aria-invalid');
   control.removeAttribute('data-application-invalid');
 }
 
 function applicationClearIssues() {
+  clearFieldAlert();
   form.querySelectorAll('[data-application-invalid]').forEach(applicationClearIssue);
 }
 
-function applicationDismissIssue(target) {
-  applicationErrorDialog.close();
-  if (target && target.isConnected) {
-    target.focus({preventScroll:true});
-    target.scrollIntoView({block:'center', inline:'nearest'});
+function showIssueList(){
+  if(!applicationErrorDialog.open)applicationErrorDialog.showModal();
+  applicationErrorList.scrollTop=0;
+  document.getElementById('applicationErrorTitle').focus({preventScroll:true});
+}
+
+function goToApplicationIssue(issue,count){
+  if(applicationErrorDialog.open)applicationErrorDialog.close();
+  clearFieldAlert();
+  const target=issue.target;
+  if(!target?.isConnected)return;
+  const hint=document.createElement('span');
+  hint.textContent=issue.label+' · '+issue.message;
+  fieldAlert.replaceChildren(hint);
+  if(count>1){
+    const more=document.createElement('button');
+    more.type='button';
+    more.textContent='ดูทั้ง '+count+' รายการ';
+    more.onclick=showIssueList;
+    fieldAlert.append(more);
   }
+  // Keep the field accessible while the error is visible, including on phones.
+  const container=target.closest('.work-period,.app-signature-pad,.field,.certify')||target.parentElement;
+  if(target.closest('table'))container.prepend(fieldAlert);
+  else container.append(fieldAlert);
+  alertTarget=target;
+  target.setAttribute('aria-describedby',fieldAlert.id);
+  function focusField(){
+    if(target!==alertTarget||!target.isConnected)return;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  }
+  // Requests are unlocked in the submit handler's finally block.
+  if(target.disabled)requestAnimationFrame(focusField);
+  else focusField();
 }
 
 function applicationShowErrors(issues, detail) {
@@ -1417,14 +1669,16 @@ function applicationShowErrors(issues, detail) {
     const label=document.createElement('b'), hint=document.createElement('span');
     button.type='button'; label.textContent=issue.label; hint.textContent=issue.message;
     button.append(label,hint);
-    button.addEventListener('click',()=>applicationDismissIssue(target));
+    button.addEventListener('click',()=>goToApplicationIssue(issue,issues.length));
     item.appendChild(button); list.appendChild(item);
   }
   applicationContinue.textContent=issues.length?'แก้ไขช่องแรก':'กลับไปที่ใบสมัคร';
-  applicationContinue.onclick=()=>applicationDismissIssue(issues[0]?.target || form.querySelector('[type=submit]'));
-  if (!applicationErrorDialog.open) applicationErrorDialog.showModal();
-  applicationErrorList.scrollTop=0;
-  title.focus({preventScroll:true});
+  applicationContinue.onclick=()=>{
+    if(issues.length)goToApplicationIssue(issues[0],issues.length);
+    else applicationErrorDialog.close();
+  };
+  if(issues.length)goToApplicationIssue(issues[0],issues.length);
+  else showIssueList();
 }
 
 function applicationSubmitError(error) {
